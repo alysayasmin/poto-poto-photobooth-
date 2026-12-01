@@ -93,6 +93,55 @@ button { font: inherit; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
 
+/* Booth machine body + screen (matches public/image/booth/booth-screen.webp). */
+.machine-metal {
+  background: url("/image/booth/metal.jpg") center / 100% 100% no-repeat, #9a9a98;
+  background-attachment: fixed;
+}
+.machine-screen {
+  background: #f4f4f4;
+  box-shadow: 10px 12px 18px rgba(0,0,0,.28), 0 2px 4px rgba(0,0,0,.18);
+}
+.screen-button {
+  border: 2px solid #111; background: #111; color: #f4f2ec; padding: 12px 24px;
+  font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; text-align: center;
+  transition: background .2s, color .2s;
+}
+.screen-button:hover:not(:disabled) { background: #89150f; border-color: #89150f; }
+.screen-button:disabled { cursor: not-allowed; opacity: .4; }
+.screen-button--ghost { background: transparent; color: #111; }
+.screen-button--ghost:hover:not(:disabled) { color: #f4f2ec; }
+
+/* Result: strip dispensed from the booth's chrome slot. */
+.booth-wall { background: radial-gradient(120% 90% at 50% 35%, #9b1b1b 0%, #8a1515 55%, #6e0f0f 100%); }
+.chrome-plate {
+  background: linear-gradient(160deg, #f2f2f0 0%, #c9c9c6 35%, #e9e9e6 55%, #a9a9a6 100%);
+  border: 1px solid #6d6d6a;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 2px rgba(0,0,0,.25), 0 3px 6px rgba(0,0,0,.35);
+}
+.chrome-plate .screw { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, #8d8d8a 70%); box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); }
+.chrome-frame {
+  background: linear-gradient(100deg, #8c8c89 0%, #f4f4f2 14%, #b6b6b3 30%, #ececea 52%, #9d9d9a 74%, #f0f0ee 88%, #7d7d7a 100%);
+  border: 1px solid #555;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), 0 10px 22px rgba(0,0,0,.45);
+}
+.chrome-recess {
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, rgba(0,0,0,.05) 1px 3px), linear-gradient(180deg, #4a4a48 0%, #8e8e8b 45%, #5b5b59 100%);
+  box-shadow: inset 0 6px 14px rgba(0,0,0,.65), inset 0 -4px 10px rgba(0,0,0,.4);
+}
+.chrome-bar {
+  background: linear-gradient(180deg, #fafaf8 0%, #9f9f9c 45%, #e6e6e3 70%, #7a7a77 100%);
+  box-shadow: 0 3px 5px rgba(0,0,0,.45);
+}
+@keyframes strip-out {
+  0% { transform: translateY(-104%) rotate(0deg); }
+  70% { transform: translateY(2%) rotate(-1.5deg); }
+  100% { transform: translateY(0) rotate(-2.5deg); }
+}
+.strip-out { animation: strip-out 2.6s cubic-bezier(.35,.05,.25,1) .5s both; transform-origin: 50% 0; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.fade-up { animation: fade-up .5s ease-out 3s both; }
+
 /* Shared flow controls; leave the landing machine design intact. */
 button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; box-shadow: 0 0 0 6px #111; }
 .flow-page { min-height: 100vh; padding: 24px 16px; color: white; background: var(--red-dark); }
@@ -103,9 +152,5 @@ button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset:
   @page { size: auto; margin: 10mm; }
   html, body { background: white !important; color: black !important; }
   body * { visibility: hidden !important; }
-  .result-page .photo-strip-output, .result-page .photo-strip-output canvas { visibility: visible !important; }
-  .result-page .photo-strip-output { position: absolute; top: 0; left: 0; width: 60mm; max-width: none; break-inside: avoid; }
-  .result-page .photo-strip-output canvas { display: block; width: 60mm; height: auto; border: 0; box-shadow: none; }
-  .result-page, .result-panel { min-height: 0; margin: 0; padding: 0; border: 0; box-shadow: none; background: white; }
-  .result-page header, .result-page button, .result-page a { display: none !important; }
+  .result-page .print-strip { visibility: visible !important; position: fixed; top: 0; left: 0; display: block; width: 60mm; height: auto; transform: none !important; animation: none !important; box-shadow: none !important; }
 }

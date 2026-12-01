@@ -6,6 +6,7 @@ import { Camera } from "@/components/Camera";
 import { CaptureButton } from "@/components/CaptureButton";
 import { Countdown } from "@/components/Countdown";
 import { PhotoStrip } from "@/components/PhotoStrip";
+import { MachineScreen } from "@/components/MachineScreen";
 
 import { useBooth } from "@/components/BoothProvider";
 
@@ -69,38 +70,25 @@ export default function BoothPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#89150f] px-4 py-5 sm:px-7 sm:py-7">
-      <header className="mx-auto flex max-w-6xl items-center justify-between text-white">
-        <Link href="/" className="text-2xl font-bold lowercase tracking-[-.05em]">poto-poto</Link>
-        <span className="border border-white/35 px-3 py-2 text-[9px] font-bold uppercase tracking-[.2em]">Auto photo · model 04</span>
-      </header>
-
-      <section className="chrome mx-auto mt-5 max-w-6xl p-2 sm:p-3">
-        <div className="machine-panel px-4 py-5 sm:px-7 sm:py-7">
-          <div className="mb-5 flex items-center justify-between border-b border-white/35 pb-4 text-white">
-            <div><p className="text-[9px] font-bold uppercase tracking-[.24em] text-white/60">01 Camera</p><h1 className="mt-1 text-xl font-bold uppercase tracking-[.08em]">Look here</h1></div>
-            <div className="text-right"><p className="text-[9px] font-bold uppercase tracking-[.2em] text-white/60">Sequence</p><p className="mt-1 text-lg font-bold tabular-nums">{String(photos.length).padStart(2, "0")} / 04</p></div>
+    <MachineScreen title="Look here" step={`02 / 04 · Shot ${Math.min(photos.length + 1, TOTAL_PHOTOS)} of ${TOTAL_PHOTOS}`}>
+      <div className="grid flex-1 gap-6 md:grid-cols-[minmax(0,1fr)_200px] md:items-start lg:grid-cols-[minmax(0,1fr)_230px]">
+        <div>
+          <div className="relative mx-auto max-w-[min(100%,calc((100vh-260px)*4/3))]">
+            <Camera videoRef={videoRef} disabled={complete} />
+            <Countdown value={countdown} />
           </div>
-
-          <div className="grid gap-7 md:grid-cols-[minmax(0,1fr)_230px] md:items-start lg:grid-cols-[minmax(0,1fr)_260px]">
-            <div>
-              <div className="chrome relative p-2 sm:p-3">
-                <Camera videoRef={videoRef} disabled={complete} />
-                <Countdown value={countdown} />
-              </div>
-              <div className="mt-7 flex flex-col items-center gap-4">
-                <div className="chrome p-2"><CaptureButton onClick={handleCapture} disabled={isCounting || complete} remaining={TOTAL_PHOTOS - photos.length} /></div>
-                <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-[9px] font-bold uppercase tracking-[.2em] text-white/65"><span>4 shots</span><span>3 sec timer</span><span>Choose filter next</span></div>
-              </div>
-            </div>
-            <aside>
-              <p className="mb-2 text-[9px] font-bold uppercase tracking-[.22em] text-white/60">02 Take four photos</p>
-              <PhotoStrip photos={photos} />
-            </aside>
+          <div className="mt-5 flex flex-col items-center gap-3">
+            <CaptureButton onClick={handleCapture} disabled={isCounting || complete} remaining={TOTAL_PHOTOS - photos.length} />
+            <p className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-[10px] font-bold uppercase tracking-[.2em] text-black/50">
+              <span>4 shots</span><span>3 sec timer</span><span>Frame: {state.selectedFrame?.name}</span>
+            </p>
+            <Link href="/frames" className="text-xs underline text-black/60 hover:text-black">Choose another frame</Link>
           </div>
         </div>
-      </section>
-      <p className="mx-auto mt-5 max-w-6xl text-sm text-white">Frame: {state.selectedFrame?.name} · <Link href="/frames" className="underline">Choose another frame</Link></p>
-    </main>
+        <aside className="mx-auto w-full max-w-[230px]">
+          <PhotoStrip photos={photos} />
+        </aside>
+      </div>
+    </MachineScreen>
   );
 }
