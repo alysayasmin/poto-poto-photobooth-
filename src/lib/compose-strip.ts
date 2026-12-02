@@ -18,7 +18,7 @@ export const DEFAULT_SLOTS: PhotoSlot[] = [0, 1, 2, 3].map((index) => ({
  * (sampled down the centre column). Returns null if the frame doesn't have
  * exactly four clear windows, so callers fall back to DEFAULT_SLOTS.
  */
-export function findPhotoSlots(alpha: (x: number, y: number) => number, width = STRIP_W, height = STRIP_H): PhotoSlot[] | null {
+export function findPhotoSlots(alpha: (x: number, y: number) => number, width: number = STRIP_W, height: number = STRIP_H): PhotoSlot[] | null {
   const clear = (x: number, y: number) => alpha(x, y) < 24;
   const cx = Math.floor(width / 2);
   const rows: [number, number][] = [];
@@ -63,9 +63,9 @@ function drawCover(ctx: CanvasRenderingContext2D, image: CanvasImageSource, slot
   ctx.drawImage(image, (sw - cw) / 2, (sh - ch) / 2, cw, ch, slot.x, slot.y, slot.width, slot.height);
 }
 
-export function composeStrip(ctx: CanvasRenderingContext2D, images: CanvasImageSource[], overlay: CanvasImageSource | null, filter: PhotoFilter, date: Date, slots: PhotoSlot[] = DEFAULT_SLOTS) {
+export function composeStrip(ctx: CanvasRenderingContext2D, images: CanvasImageSource[], overlay: CanvasImageSource | null, filter: PhotoFilter, date: Date, slots: PhotoSlot[] = DEFAULT_SLOTS, fontFamily = "Arial, sans-serif") {
   if (images.length !== 4) throw new Error("Exactly four photos are required.");
-  if (!("filter" in ctx) && filter !== "original") throw new Error("This browser cannot export filters. Please use Original or a browser with canvas filter support.");
+  if (!("filter" in ctx)) throw new Error("This browser cannot apply photo filters. Please use a recent browser.");
   ctx.canvas.width = STRIP_W; ctx.canvas.height = STRIP_H;
   ctx.filter = "none"; ctx.fillStyle = "#f4f2ec"; ctx.fillRect(0, 0, STRIP_W, STRIP_H);
   images.forEach((image, index) => {
@@ -77,9 +77,9 @@ export function composeStrip(ctx: CanvasRenderingContext2D, images: CanvasImageS
   // Only brand the strip when the frame leaves room below the last photo.
   const last = slots[3];
   if (STRIP_H - (last.y + last.height) >= BRANDING_SPACE) {
-    ctx.fillStyle = "#111111"; ctx.textAlign = "center"; ctx.font = "700 32px Arial, sans-serif";
+    ctx.fillStyle = "#111111"; ctx.textAlign = "center"; ctx.font = `32px ${fontFamily}`;
     ctx.fillText("poto-poto", STRIP_W / 2, STRIP_H - 76);
-    ctx.font = "16px Arial, sans-serif";
+    ctx.font = `16px ${fontFamily}`;
     ctx.fillText(new Intl.DateTimeFormat("en-GB").format(date), STRIP_W / 2, STRIP_H - 39);
   }
 }

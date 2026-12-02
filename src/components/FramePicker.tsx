@@ -83,15 +83,9 @@ export function FramePicker({
               setAttempt((value) => value + 1);
             }}
             className="
+              pill-button
+              pill-button--sm
               mt-4
-              border
-              border-black/40
-              px-4
-              py-2
-              text-sm
-              transition
-              hover:bg-black
-              hover:text-white
             "
           >
             Retry

@@ -27,12 +27,12 @@ test('PNG validation, cloud upload/delete, and failure cleanup', async (t) => {
   });
   t.mock.method(cloudinary.uploader, 'destroy', async (id: string) => { deleted.push(id); return { result: 'ok' }; });
   const file = (buffer: Buffer, type = 'image/png') => new File([new Uint8Array(buffer)], '../../untrusted.exe', { type });
-  const png = await sharp({ create: { width: 720, height: 2224, channels: 4, background: { r: 20, g: 30, b: 40, alpha: 0 } } }).png().toBuffer();
+  const png = await sharp({ create: { width: 720, height: 4048, channels: 4, background: { r: 20, g: 30, b: 40, alpha: 0 } } }).png().toBuffer();
   const result = await saveFrame(file(png), frameSlug('../../Crème Chrome!'));
   assert.match(result.cloudinaryPublicId, /^poto-poto\/frames\/creme-chrome-[a-f0-9-]+$/);
   assert.match(result.imageUrl, /^https:/);
   const meta = await sharp(uploaded[0]).metadata();
-  assert.equal(meta.width, 720); assert.equal(meta.height, 2224); assert.equal(meta.format, 'png');
+  assert.equal(meta.width, 720); assert.equal(meta.height, 4048); assert.equal(meta.format, 'png');
   await deleteFrameFile(result); assert.equal(deleted[0], result.cloudinaryPublicId);
   await assert.rejects(saveFrame(file(png, 'text/plain'), 'invalid'));
   await assert.rejects(saveFrame(file(Buffer.from('not png')), 'invalid'));

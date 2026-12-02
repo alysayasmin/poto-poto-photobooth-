@@ -22,7 +22,7 @@ export async function saveFrame(file: File, slug: string) {
   try {
     const image = sharp(input, { limitInputPixels: FRAME_LAYOUT.width * FRAME_LAYOUT.height, failOn: "warning" });
     const meta = await image.metadata();
-    if (meta.width !== FRAME_LAYOUT.width || meta.height !== FRAME_LAYOUT.height || (meta.pages || 1) !== 1) throw new ApiError("Frame must be a static 720 × 2224 px PNG.");
+    if (meta.width !== FRAME_LAYOUT.width || meta.height !== FRAME_LAYOUT.height || (meta.pages || 1) !== 1) throw new ApiError(`Frame must be a static ${FRAME_LAYOUT.width} × ${FRAME_LAYOUT.height} px PNG.`);
     const { data, info } = await image.toColourspace("srgb").ensureAlpha().raw().toBuffer({ resolveWithObject: true });
     // Require transparent windows at the existing four fixed photo positions.
     for (let i = 0; i < 4; i++) {

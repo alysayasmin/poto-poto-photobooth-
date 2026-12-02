@@ -31,7 +31,7 @@ export default function ResultPage() {
 
         {/* Chrome dispenser window */}
         <div className="chrome-frame p-3 sm:p-4">
-          <div className="chrome-recess relative h-[min(66vh,560px)] w-[min(32vh,240px)] overflow-hidden">
+          <div className="chrome-recess relative h-[min(70vh,620px)] w-[min(22vh,190px)] overflow-hidden">
             {ready && output ? (
               <div className="absolute inset-x-0 top-[3%] flex h-[94%] justify-center">
                 <img
@@ -51,8 +51,8 @@ export default function ResultPage() {
       </div>
 
       <div className={`flex flex-wrap justify-center gap-3 print:hidden ${ready ? "fade-up" : "invisible"}`}>
-        <button type="button" disabled={!ready} onClick={() => window.print()} className="screen-button rounded-full !border-white">Print</button>
-        <button type="button" onClick={() => { retake(); router.replace("/booth"); }} className="screen-button rounded-full !border-white">Retake</button>
+        <button type="button" disabled={!ready} onClick={() => window.print()} className="pill-button">Print</button>
+        <button type="button" onClick={() => { retake(); router.replace("/booth"); }} className="pill-button">Retake</button>
       </div>
     </main>
   );
