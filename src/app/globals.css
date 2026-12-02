@@ -113,7 +113,7 @@ button { font: inherit; }
 .screen-button--ghost:hover:not(:disabled) { color: #f4f2ec; }
 
 /* Result: strip dispensed from the booth's chrome slot. */
-.booth-wall { background: radial-gradient(120% 90% at 50% 35%, #9b1b1b 0%, #8a1515 55%, #6e0f0f 100%); }
+.booth-wall { background: url("/BG2.webp") center / cover no-repeat, #7a0606; }
 .chrome-plate {
   background: linear-gradient(160deg, #f2f2f0 0%, #c9c9c6 35%, #e9e9e6 55%, #a9a9a6 100%);
   border: 1px solid #6d6d6a;
@@ -138,9 +138,9 @@ button { font: inherit; }
   70% { transform: translateY(2%) rotate(-1.5deg); }
   100% { transform: translateY(0) rotate(-2.5deg); }
 }
-.strip-out { animation: strip-out 2.6s cubic-bezier(.35,.05,.25,1) .5s both; transform-origin: 50% 0; }
+.strip-out { animation: strip-out 6s cubic-bezier(.4,.05,.3,1) 1s both; transform-origin: 50% 0; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.fade-up { animation: fade-up .5s ease-out 3s both; }
+.fade-up { animation: fade-up .6s ease-out 7s both; }
 
 /* Shared flow controls; leave the landing machine design intact. */
 button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; box-shadow: 0 0 0 6px #111; }
