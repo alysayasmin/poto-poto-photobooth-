@@ -30,10 +30,6 @@ button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset:
 /* Result step. */
 .booth-wall { background: url("/BG2.webp") center / cover no-repeat, #7a0606; }
 
-.machine-screen {
-  background: #f4f4f4;
-  box-shadow: 10px 12px 18px rgba(0,0,0,.28), 0 2px 4px rgba(0,0,0,.18);
-}
 
 /* ---------- Pill button ---------- */
 /*
