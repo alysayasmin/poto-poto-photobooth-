@@ -42,3 +42,12 @@ test('all filters apply to four photos only; overlay then branding remain unfilt
     assert.equal(canvas.width, 720); assert.equal(canvas.height, 2224); assert.equal(context.filter, 'none');
   }
 });
+test('detects four transparent frame windows; falls back when the frame has a different shape', async () => {
+  const { findPhotoSlots } = await import('../src/lib/compose-strip');
+  // 720x2224 frame: 40px side rails, 50px bars between four windows (like the Basic frames).
+  const bars = [[505, 555], [1087, 1137], [1667, 1717]];
+  const alpha = (x: number, y: number) => (x < 40 || x >= 680 || bars.some(([a, b]) => y >= a && y < b) ? 255 : 0);
+  const slots = findPhotoSlots(alpha);
+  assert.deepEqual(slots?.map(s => [s.x, s.y, s.width, s.height]), [[40, 0, 640, 505], [40, 555, 640, 532], [40, 1137, 640, 530], [40, 1717, 640, 507]]);
+  assert.equal(findPhotoSlots(() => 255), null);
+});

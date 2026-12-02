@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FrameItem } from "@/lib/frame-layout";
 import type { PhotoFilter } from "@/lib/photo-filters";
-import { composeStrip } from "@/lib/compose-strip";
+import { composeStrip, detectFrameSlots } from "@/lib/compose-strip";
 export type StripOutput = { url: string; photos: string[]; frameUrl?: string; filter: PhotoFilter };
 type PhotoStripProps = { photos: string[]; complete?: boolean; frame?: FrameItem | null; filter?: PhotoFilter; capturedAt?: string | null; onRendered?: (output: StripOutput) => void };
 export function PhotoStrip({ photos, complete = false, frame, filter = "original", capturedAt, onRendered }: PhotoStripProps) {
@@ -22,7 +22,7 @@ export function PhotoStrip({ photos, complete = false, frame, filter = "original
         if (cancelled || !canvasRef.current) return;
         const ctx = canvasRef.current.getContext("2d");
         if (!ctx) throw new Error("Canvas is unavailable in this browser.");
-        composeStrip(ctx, images, overlay, filter, capturedAt ? new Date(capturedAt) : new Date());
+        composeStrip(ctx, images, overlay, filter, capturedAt ? new Date(capturedAt) : new Date(), (overlay && detectFrameSlots(overlay)) || undefined);
         const output = { url: canvasRef.current.toDataURL("image/png"), photos, frameUrl: frame?.imageUrl, filter };
         setError(null); setRendered(output); onRendered?.(output);
       } catch (error) {
@@ -33,7 +33,7 @@ export function PhotoStrip({ photos, complete = false, frame, filter = "original
     return () => { cancelled = true; };
   }, [complete, photos, frame, filter, capturedAt, onRendered]);
   if (complete) return <div className="photo-strip-output w-full max-w-[280px]">
-    {!ready && <p role="status" className="mb-2 text-xs text-white">{error?.filter === filter ? error.message : "Preparing your strip…"}</p>}
+    {!ready && <p role="status" className="mb-2 text-xs opacity-70">{error?.filter === filter ? error.message : "Preparing your strip…"}</p>}
     <canvas ref={canvasRef} style={{ visibility: ready ? "visible" : "hidden" }} className="h-auto w-full border border-black bg-[#f4f2ec] shadow-lg" aria-label="Your four-photo strip with selected frame and filter" />
   </div>;
   return (
