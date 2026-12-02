@@ -1,94 +1,91 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera } from "@/components/Camera";
-import { CaptureButton } from "@/components/CaptureButton";
 import { Countdown } from "@/components/Countdown";
-import { PhotoStrip } from "@/components/PhotoStrip";
-import { MachineScreen } from "@/components/MachineScreen";
-
 import { useBooth } from "@/components/BoothProvider";
+import { PHOTO_COUNT } from "@/lib/booth-state";
+import { PHOTO_FILTERS } from "@/lib/photo-filters";
 
-const TOTAL_PHOTOS = 4;
+// Each photo is a 4x6 portrait (2:3).
+const PHOTO_WIDTH = 800;
+const PHOTO_HEIGHT = 1200;
+const COUNT_STEP_MS = 1000;
+const FLASH_MS = 250;
+const BETWEEN_SHOTS_MS = 1200;
+
+const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
 export default function BoothPage() {
   const { state, addPhoto } = useBooth();
-  const photos = state.capturedPhotos;
-  const active = useRef(true);
-  const capturing = useRef(false);
-  useEffect(() => { active.current = true; return () => { active.current = false; }; }, []);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [cameraReady, setCameraReady] = useState(false);
   const [countdown, setCountdown] = useState<number | "FLASH" | null>(null);
-  const [isCounting, setIsCounting] = useState(false);
-  const complete = photos.length === TOTAL_PHOTOS;
+  const [shot, setShot] = useState(state.capturedPhotos.length);
+  const startCount = useRef(state.capturedPhotos.length);
 
-  function snapPhoto() {
+  const snapPhoto = useCallback(() => {
     const video = videoRef.current;
-    if (!video || video.readyState < 2 || !video.videoWidth) return;
-
+    if (!video || video.readyState < 2 || !video.videoWidth) return null;
     const canvas = document.createElement("canvas");
-    canvas.width = 1200;
-    canvas.height = 900;
+    canvas.width = PHOTO_WIDTH;
+    canvas.height = PHOTO_HEIGHT;
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const sourceRatio = video.videoWidth / video.videoHeight;
-    const targetRatio = canvas.width / canvas.height;
+    if (!ctx) return null;
+    // Centre-crop the video to 2:3, matching the object-cover preview.
+    const targetRatio = PHOTO_WIDTH / PHOTO_HEIGHT;
     let sx = 0, sy = 0, sw = video.videoWidth, sh = video.videoHeight;
-    if (sourceRatio > targetRatio) {
-      sw = video.videoHeight * targetRatio;
-      sx = (video.videoWidth - sw) / 2;
-    } else {
-      sh = video.videoWidth / targetRatio;
-      sy = (video.videoHeight - sh) / 2;
-    }
-
-    ctx.translate(canvas.width, 0);
+    if (sw / sh > targetRatio) { sw = sh * targetRatio; sx = (video.videoWidth - sw) / 2; }
+    else { sh = sw / targetRatio; sy = (video.videoHeight - sh) / 2; }
+    ctx.translate(PHOTO_WIDTH, 0);
     ctx.scale(-1, 1);
-    ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-    addPhoto(canvas.toDataURL("image/jpeg", 0.92));
-  }
+    ctx.drawImage(video, sx, sy, sw, sh, 0, 0, PHOTO_WIDTH, PHOTO_HEIGHT);
+    return canvas.toDataURL("image/jpeg", 0.9);
+  }, []);
 
-  async function handleCapture() {
-    if (capturing.current || complete || !videoRef.current?.srcObject || videoRef.current.readyState < 2) return;
-    capturing.current = true;
-    setIsCounting(true);
-    for (const value of [3, 2, 1]) {
-      if (!active.current) return;
-      setCountdown(value);
-      await new Promise((resolve) => window.setTimeout(resolve, 800));
-    }
-    if (!active.current) return;
-    setCountdown("FLASH");
-    snapPhoto();
-    await new Promise((resolve) => window.setTimeout(resolve, 220));
-    if (!active.current) return;
-    setCountdown(null);
-    setIsCounting(false);
-    capturing.current = false;
-  }
+  // Runs the whole session automatically once the camera is live.
+  useEffect(() => {
+    if (!cameraReady) return;
+    let cancelled = false;
+    (async () => {
+      await wait(800);
+      for (let index = startCount.current; index < PHOTO_COUNT; index++) {
+        if (cancelled) return;
+        setShot(index);
+        for (const value of [3, 2, 1]) {
+          if (cancelled) return;
+          setCountdown(value);
+          await wait(COUNT_STEP_MS);
+        }
+        if (cancelled) return;
+        const photo = snapPhoto();
+        setCountdown("FLASH");
+        await wait(FLASH_MS);
+        if (cancelled) return;
+        setCountdown(null);
+        if (!photo) return;
+        // The 4th photo moves the guard on to frame selection.
+        if (index === PHOTO_COUNT - 1) await wait(400);
+        if (cancelled) return;
+        addPhoto(photo);
+        if (index < PHOTO_COUNT - 1) await wait(BETWEEN_SHOTS_MS);
+      }
+    })();
+    return () => { cancelled = true; setCountdown(null); };
+  }, [cameraReady, snapPhoto, addPhoto]);
 
   return (
-    <MachineScreen title="Look here" step={`02 / 04 · Shot ${Math.min(photos.length + 1, TOTAL_PHOTOS)} of ${TOTAL_PHOTOS}`}>
-      <div className="grid flex-1 gap-6 md:grid-cols-[minmax(0,1fr)_200px] md:items-start lg:grid-cols-[minmax(0,1fr)_230px]">
-        <div>
-          <div className="relative mx-auto max-w-[min(100%,calc((100vh-260px)*4/3))]">
-            <Camera videoRef={videoRef} disabled={complete} />
-            <Countdown value={countdown} />
-          </div>
-          <div className="mt-5 flex flex-col items-center gap-3">
-            <CaptureButton onClick={handleCapture} disabled={isCounting || complete} remaining={TOTAL_PHOTOS - photos.length} />
-            <p className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-[10px] font-bold uppercase tracking-[.2em] text-black/50">
-              <span>4 shots</span><span>3 sec timer</span><span>Frame: {state.selectedFrame?.name}</span>
-            </p>
-            <Link href="/frames" className="text-xs underline text-black/60 hover:text-black">Choose another frame</Link>
-          </div>
-        </div>
-        <aside className="mx-auto w-full max-w-[230px]">
-          <PhotoStrip photos={photos} />
-        </aside>
+    <main className="machine-wood flex min-h-screen items-center justify-center p-4 sm:p-8">
+      <div className="relative aspect-[2/3] h-[min(88vh,calc((100vw-2rem)*1.5))] rounded-[32px] shadow-[0_20px_50px_rgba(0,0,0,.5)] md:rounded-[40px]">
+        <Camera videoRef={videoRef} filter={PHOTO_FILTERS[state.selectedFilter].css} onReady={() => setCameraReady(true)}>
+          <Countdown value={countdown} />
+          {cameraReady && (
+            <span className="absolute left-1/2 top-5 z-20 -translate-x-1/2 rounded-full bg-black/60 px-4 py-1.5 text-sm font-semibold text-white" aria-live="polite">
+              Photo {Math.min(shot + 1, PHOTO_COUNT)} of {PHOTO_COUNT}
+            </span>
+          )}
+        </Camera>
       </div>
-    </MachineScreen>
+    </main>
   );
 }

@@ -1,15 +1,21 @@
 "use client";
 
-import { RefObject, useEffect, useState } from "react";
+import { RefObject, useEffect, useRef, useState } from "react";
 
 type CameraProps = {
   videoRef: RefObject<HTMLVideoElement | null>;
-  disabled?: boolean;
+  /** CSS filter for the live preview only. */
+  filter?: string;
+  onReady?: () => void;
+  /** Overlays (countdown, flash) drawn inside the camera view. */
+  children?: React.ReactNode;
 };
 
-export function Camera({ videoRef, disabled = false }: CameraProps) {
+export function Camera({ videoRef, filter = "none", onReady, children }: CameraProps) {
   const [error, setError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  const onReadyRef = useRef(onReady);
+  useEffect(() => { onReadyRef.current = onReady; });
 
   useEffect(() => {
     let stream: MediaStream | null = null;
@@ -36,7 +42,7 @@ export function Camera({ videoRef, disabled = false }: CameraProps) {
         if (videoElement) {
           videoElement.srcObject = stream;
           await videoElement.play();
-          if (active) setReady(true);
+          if (active) { setReady(true); onReadyRef.current?.(); }
         }
       } catch {
         stream?.getTracks().forEach((track) => track.stop());
@@ -55,13 +61,14 @@ export function Camera({ videoRef, disabled = false }: CameraProps) {
   }, [videoRef]);
 
   return (
-    <div className="relative aspect-[4/3] overflow-hidden border-4 border-[#080808] bg-[#111] shadow-[inset_0_0_28px_#000]">
+    <div className="relative h-full w-full overflow-hidden rounded-[inherit] bg-[#111]">
       <video
         ref={videoRef}
         playsInline
         muted
         aria-label="Live camera preview"
-        className={`h-full w-full scale-x-[-1] object-cover transition-opacity duration-500 ${ready && !disabled ? "opacity-100" : "opacity-25"}`}
+        style={{ filter }}
+        className={`h-full w-full scale-x-[-1] object-cover transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-25"}`}
       />
       {!ready && !error && (
         <div className="absolute inset-0 grid place-items-center text-center text-xs font-bold uppercase tracking-[.22em] text-white/65">
@@ -73,9 +80,7 @@ export function Camera({ videoRef, disabled = false }: CameraProps) {
           <div><span className="mb-3 block text-2xl">!</span>{error}</div>
         </div>
       )}
-      {ready && !disabled && (
-        <span className="absolute left-3 top-3 border border-white/30 bg-black/75 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.2em] text-white"><i className="mr-2 inline-block size-1.5 rounded-full bg-[#b72018]" />Camera ready</span>
-      )}
+      {children}
     </div>
   );
 }

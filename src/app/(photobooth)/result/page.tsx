@@ -2,7 +2,6 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useBooth } from "@/components/BoothProvider";
@@ -16,11 +15,6 @@ export default function ResultPage() {
 
   return (
     <main className="result-page booth-wall flex min-h-screen flex-col items-center px-4 py-6 text-white">
-      <header className="flex w-full max-w-5xl items-center justify-between text-[10px] font-bold uppercase tracking-[.22em] text-white/70 print:hidden">
-        <Link href="/" className="hover:text-white">poto-poto</Link>
-        <span>04 / 04 · Photos ready</span>
-      </header>
-
       {/* Renders the final PNG off-screen; the visible strip below uses its output. */}
       <div className="hidden" aria-hidden="true">
         <PhotoStrip photos={state.capturedPhotos} frame={state.selectedFrame} filter={state.selectedFilter} capturedAt={state.capturedAt} complete onRendered={setOutput} />
@@ -37,7 +31,7 @@ export default function ResultPage() {
 
         {/* Chrome dispenser window */}
         <div className="chrome-frame p-3 sm:p-4">
-          <div className="chrome-recess relative h-[min(66vh,560px)] w-[min(32vh,240px)] overflow-hidden">
+          <div className="chrome-recess relative h-[min(70vh,620px)] w-[min(22vh,190px)] overflow-hidden">
             {ready && output ? (
               <div className="absolute inset-x-0 top-[3%] flex h-[94%] justify-center">
                 <img
@@ -56,18 +50,9 @@ export default function ResultPage() {
         </div>
       </div>
 
-      <div className={`flex flex-wrap justify-center gap-3 print:hidden ${ready ? "fade-up" : ""}`}>
-        {ready && output ? (
-          <a href={output.url} download="poto-poto-strip.png" id="photo-download" className="screen-button !border-white !bg-white !text-[#111] hover:!bg-[#f0e6d8]">Download</a>
-        ) : (
-          <button type="button" disabled className="screen-button">Preparing PNG…</button>
-        )}
-        <button type="button" disabled={!ready} onClick={() => window.print()} className="screen-button !border-white">Print</button>
-        <button type="button" onClick={() => { retake(); router.replace("/booth"); }} className="screen-button !border-white">Retake</button>
-      </div>
-      <div className={`mt-4 flex gap-5 text-xs text-white/75 print:hidden ${ready ? "fade-up" : ""}`}>
-        <Link href="/filter" className="underline hover:text-white">Change filter</Link>
-        <Link href="/frames" className="underline hover:text-white">New session</Link>
+      <div className={`flex flex-wrap justify-center gap-3 print:hidden ${ready ? "fade-up" : "invisible"}`}>
+        <button type="button" disabled={!ready} onClick={() => window.print()} className="pill-button">Print</button>
+        <button type="button" onClick={() => { retake(); router.replace("/booth"); }} className="pill-button">Retake</button>
       </div>
     </main>
   );
