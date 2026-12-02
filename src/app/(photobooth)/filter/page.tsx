@@ -31,7 +31,7 @@ export default function FilterPage() {
           <h1 className={`${script.className} mb-8 text-[clamp(2.5rem,5vw,5.25rem)] leading-[1.15] text-[#d10a0a]`}>
             Choose your fav filter first
           </h1>
-          <div className="max-w-[550px] bg-[#f4f4f4] p-6 sm:p-8">
+          <div className="max-w-[550px]">
             <div className="flex flex-wrap gap-4" role="group" aria-label="Photo filter">
               {(Object.keys(PHOTO_FILTERS) as PhotoFilter[]).map((key) => (
                 <button
@@ -45,8 +45,8 @@ export default function FilterPage() {
                 </button>
               ))}
             </div>
-            <p className="my-8 text-base leading-relaxed text-black/60">
-              See how it looks live. The filter is applied to all four photos; your frame keeps its original colors.
+            <p className="my-8 text-base leading-relaxed text-black/70">
+              Preview each filter live on camera. Your pick applies to all four photos, while your frame keeps its original colors.
             </p>
             <button type="button" onClick={start} className="pill-button pill-button--lg">Start shooting</button>
           </div>
