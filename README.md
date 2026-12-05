@@ -69,7 +69,7 @@ See `PREDEPLOYMENT_AUDIT.md` for the latest audit result and remaining blockers.
 4. **Frame (`/frames`)** — pick a published frame and preview the composed strip, then "Print my strip".
 5. **Result (`/result`)** — the strip slides out of the chrome slot. Print and Retake (keeps filter and frame, clears photos, reopens `/booth`).
 
-The compositor draws each photo with the filter into the frame's detected transparent windows (falling back to the default layout), then the unfiltered PNG overlay, then branding/date if the footer has room. Print CSS prints only the strip at 60 mm wide.
+The compositor draws each photo with the filter into the frame's detected transparent windows (falling back to the default layout), then the unfiltered PNG overlay, then branding/date if the footer has room. The result page's Print button downloads the composed strip as a PNG; print CSS (browser print) still prints only the strip at 60 mm wide.
 
 React Context lives in the `(photobooth)` route-group layout, outside the admin flow. Session state is restored from `sessionStorage` after hydration; route guards wait for restoration. Invalid or absent state redirects to the appropriate step. Photos never go to an API, MongoDB, or Cloudinary. If browser storage is blocked or full, navigation still works in memory and a visible warning explains that refresh recovery is unavailable. Session storage is temporary to the browser tab (browser session-restore behavior may vary).
 

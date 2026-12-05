@@ -7,6 +7,20 @@ import { useState } from "react";
 import { useBooth } from "@/components/BoothProvider";
 import { PhotoStrip, type StripOutput } from "@/components/PhotoStrip";
 
+/** Saves the composed strip as a PNG file named after the capture time. */
+async function downloadStrip(dataUrl: string, capturedAt: string | null) {
+  const blob = await (await fetch(dataUrl)).blob();
+  const stamp = (capturedAt ? new Date(capturedAt) : new Date()).toISOString().slice(0, 19).replace(/[T:]/g, "-");
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `poto-poto-${stamp}.png`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export default function ResultPage() {
   const { state, retake } = useBooth();
   const router = useRouter();
@@ -51,7 +65,7 @@ export default function ResultPage() {
       </div>
 
       <div className={`flex flex-wrap justify-center gap-3 print:hidden ${ready ? "fade-up" : "invisible"}`}>
-        <button type="button" disabled={!ready} onClick={() => window.print()} className="pill-button">Print</button>
+        <button type="button" disabled={!ready} onClick={() => output && void downloadStrip(output.url, state.capturedAt)} className="pill-button">Print</button>
         <button type="button" onClick={() => { retake(); router.replace("/booth"); }} className="pill-button">Retake</button>
       </div>
     </main>
